@@ -1,0 +1,32 @@
+title: SOAR Playbook Disabled or Alert Pipeline Degraded
+id: DET-005
+status: prototype
+severity: high
+related_attack_paths:
+  - AP-05
+related_vulnerabilities:
+  - V-10
+  - V-09
+log_sources:
+  - soar_audit
+  - siem_health
+  - connector_telemetry
+  - alert_queue_metrics
+fields:
+  - connector_name
+  - playbook_name
+  - actor
+  - action
+  - queue_depth
+  - last_success_time
+  - error_rate
+logic: >
+  Alert when production playbooks, integrations, or alert-forwarding paths
+  are disabled, error rates spike, or alert queues stop moving during active
+  security operations.
+triage:
+  - Check change-ticket status.
+  - Identify which detections lost automation.
+  - Start manual triage fallback.
+  - Validate connector secrets and API token state.
+response_playbook: PB-005 SOAR Failover and Manual Triage

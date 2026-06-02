@@ -1,0 +1,32 @@
+title: Impossible Travel or Unusual Privileged Login
+id: DET-001
+status: prototype
+severity: high
+related_attack_paths:
+  - AP-01
+related_vulnerabilities:
+  - V-01
+  - V-03
+log_sources:
+  - identity_provider
+  - vpn
+  - pam
+  - client_console_audit
+fields:
+  - user_id
+  - source_ip
+  - geo_location
+  - auth_method
+  - mfa_result
+  - role
+  - target_console
+logic: >
+  Alert when a privileged identity authenticates from a new country,
+  impossible-travel location, repeated failed MFA sequence, or accesses a
+  client console outside its normal support pattern.
+triage:
+  - Validate MFA result and identity risk score.
+  - Check whether the login was tied to approved travel or VPN use.
+  - Review whether the identity accessed multiple client tenants.
+  - Look for new tokens, role assignments, or credential changes.
+response_playbook: PB-001 Credential Compromise Response

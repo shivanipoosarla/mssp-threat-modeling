@@ -1,0 +1,31 @@
+title: Backup Deletion or Recovery Tampering
+id: DET-003
+status: prototype
+severity: critical
+related_attack_paths:
+  - AP-03
+related_vulnerabilities:
+  - V-03
+  - V-08
+log_sources:
+  - backup_platform_audit
+  - iam
+  - edr
+  - storage
+fields:
+  - actor
+  - backup_job
+  - repository
+  - delete_count
+  - restore_status
+  - privilege_level
+logic: >
+  Alert on unusual backup deletion, retention-policy changes, disabled backup
+  jobs, failed restore attempts, or privileged backup-console access followed
+  by destructive actions.
+triage:
+  - Confirm whether there is an approved change record.
+  - Check immutable snapshot state.
+  - Scope tenant impact.
+  - Correlate with ransomware or encryption telemetry.
+response_playbook: PB-003 Backup Resilience and Ransomware Response

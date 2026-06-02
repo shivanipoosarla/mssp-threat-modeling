@@ -1,0 +1,1229 @@
+{
+  "vulnerabilities": [
+    {
+      "id": "V-03",
+      "name": "Weak Access Controls",
+      "domain": "Identity",
+      "severity": "High",
+      "likelihood": "High",
+      "impact": "High",
+      "affected_capability": "IAM and privileged access",
+      "description": "Overly broad permissions or weak authentication can expose client systems, security tools, and administrative consoles to unauthorized access.",
+      "risk_score": 24,
+      "risk_band": "Critical",
+      "consequence_thread": {
+        "vulnerability_id": "V-03",
+        "thread": "Weak access controls -> unrestricted access to critical systems/data -> data exfiltration or system manipulation",
+        "direct_consequence": "Unauthorized users or attackers can access sensitive data, change configurations, or hijack systems.",
+        "indirect_consequence": "Compliance violations, customer loss of trust, legal exposure, and operational disruption."
+      },
+      "mapped_controls": [
+        {
+          "control_id": "C-03",
+          "vulnerability_id": "V-03",
+          "control_name": "MFA and least-privilege RBAC",
+          "control_type": "Preventive",
+          "mapped_capability": "Identity security",
+          "implementation_note": "Require MFA for privileged consoles; review roles monthly; separate admin and analyst duties."
+        }
+      ],
+      "mitre_mappings": [
+        {
+          "vulnerability_id": "V-03",
+          "technique_id": "T1078",
+          "technique_name": "Valid Accounts",
+          "tactic": "Defense Evasion / Persistence / Initial Access",
+          "detection_opportunity": "Detect impossible travel, unusual privileged login time, privilege escalation, and new admin role assignment.",
+          "control_focus": "MFA least privilege and privileged access management"
+        }
+      ],
+      "detection_rules": [
+        {
+          "rule_id": "DET-001",
+          "title": "Impossible travel or unusual privileged login",
+          "related_vulnerabilities": "V-01;V-03",
+          "related_attack_paths": "AP-01",
+          "techniques": "T1078;T1566",
+          "severity": "High",
+          "log_sources": "Identity provider logs; VPN logs; PAM logs; client console audit logs",
+          "alert_fields": "user_id; source_ip; geo_location; auth_method; mfa_result; role; target_console; timestamp",
+          "detection_logic": "Alert when a privileged user authenticates from a new country or impossible-travel location, fails MFA repeatedly, or accesses a client console outside normal support hours.",
+          "triage_questions": "Was MFA satisfied? Is this a known travel/VPN pattern? Did the account access multiple client tenants? Was a new role or token created after login?",
+          "false_positive_notes": "Travel, VPN exit nodes, emergency maintenance, and shared support accounts can create noise. Tune with approved travel and maintenance windows.",
+          "recommended_playbook": "PB-001 Credential Compromise Response"
+        },
+        {
+          "rule_id": "DET-003",
+          "title": "Backup deletion or recovery tampering",
+          "related_vulnerabilities": "V-03;V-08",
+          "related_attack_paths": "AP-03",
+          "techniques": "T1486;T1078",
+          "severity": "Critical",
+          "log_sources": "Backup platform audit logs; IAM logs; EDR telemetry; storage logs",
+          "alert_fields": "actor; backup_job; repository; delete_count; restore_status; privilege_level; source_ip; timestamp",
+          "detection_logic": "Alert on unusual backup deletion, retention-policy changes, disabled backup jobs, failed restore attempts, or privileged backup-console access followed by destructive actions.",
+          "triage_questions": "Who performed the action? Was there an approved change? Are immutable snapshots intact? Are multiple tenants affected? Is ransomware telemetry present?",
+          "false_positive_notes": "Maintenance windows and lifecycle pruning can be noisy. Correlate destructive actions with change records and privileged-login context.",
+          "recommended_playbook": "PB-003 Backup Resilience and Ransomware Response"
+        },
+        {
+          "rule_id": "DET-008",
+          "title": "UEBA enrichment failure or identity context gap",
+          "related_vulnerabilities": "V-09;V-03",
+          "related_attack_paths": "AP-05;AP-06",
+          "techniques": "T1087",
+          "severity": "Medium",
+          "log_sources": "UEBA pipeline logs; identity directory; HRIS/role feed; SIEM parsing logs",
+          "alert_fields": "identity_id; enrichment_field; missing_attribute_count; feed_name; parse_error; anomaly_type; tenant_id",
+          "detection_logic": "Alert when UEBA events are missing key enrichment fields such as role, department, privileged status, tenant mapping, or device context.",
+          "triage_questions": "Which enrichment source failed? Did high-risk detections lose context? Are privileged users affected? Is there parsing drift after a schema change?",
+          "false_positive_notes": "Temporary feed latency may trigger. Escalate when failures persist or affect privileged/security-admin identities.",
+          "recommended_playbook": "PB-008 UEBA Enrichment Recovery"
+        }
+      ]
+    },
+    {
+      "id": "V-05",
+      "name": "Ineffective Patch Management",
+      "domain": "Vulnerability Management",
+      "severity": "High",
+      "likelihood": "High",
+      "impact": "High",
+      "affected_capability": "MSSP and managed client systems",
+      "description": "Delayed patching can leave known vulnerabilities exploitable across MSSP infrastructure and monitored client environments.",
+      "risk_score": 24,
+      "risk_band": "Critical",
+      "consequence_thread": {
+        "vulnerability_id": "V-05",
+        "thread": "Ineffective patch management -> unpatched vulnerabilities -> attacker exploitation -> compromise or breach",
+        "direct_consequence": "Known vulnerabilities may be exploited to deploy malware or gain access.",
+        "indirect_consequence": "Downtime, client distrust, regulatory non-compliance, and increased remediation costs."
+      },
+      "mapped_controls": [
+        {
+          "control_id": "C-05",
+          "vulnerability_id": "V-05",
+          "control_name": "Risk-based patch management SLA",
+          "control_type": "Corrective",
+          "mapped_capability": "Vulnerability management",
+          "implementation_note": "Prioritize critical externally exploitable vulnerabilities and track remediation windows."
+        }
+      ],
+      "mitre_mappings": [
+        {
+          "vulnerability_id": "V-05",
+          "technique_id": "T1190",
+          "technique_name": "Exploit Public-Facing Application",
+          "tactic": "Initial Access",
+          "detection_opportunity": "Correlate vulnerability exposure with exploit attempts against internet-facing services.",
+          "control_focus": "Patch SLA and exposed service prioritization"
+        }
+      ],
+      "detection_rules": [
+        {
+          "rule_id": "DET-004",
+          "title": "Exploit attempt against unpatched exposed service",
+          "related_vulnerabilities": "V-05;V-06",
+          "related_attack_paths": "AP-04",
+          "techniques": "T1190;T1595",
+          "severity": "High",
+          "log_sources": "Vulnerability scanner; WAF; IDS/IPS; web server logs; cloud security posture data",
+          "alert_fields": "asset_id; cve; exploit_uri; scanner_source; public_exposure; patch_status; response_code; user_agent",
+          "detection_logic": "Alert when an internet-facing asset with overdue critical patches receives exploit-like traffic, scanning, or suspicious payload patterns.",
+          "triage_questions": "Is the asset internet-facing? Is the CVE exploitable? Was the exploit successful? Is there post-exploitation behavior?",
+          "false_positive_notes": "Benign scanners and security assessments may trigger. Prioritize when public exposure and overdue patch status are both true.",
+          "recommended_playbook": "PB-004 Exposed Service Exploitation Response"
+        }
+      ]
+    },
+    {
+      "id": "V-02",
+      "name": "Poor Network Segmentation",
+      "domain": "Network",
+      "severity": "High",
+      "likelihood": "Medium",
+      "impact": "High",
+      "affected_capability": "Internal and client-facing network zones",
+      "description": "Weak segmentation can allow an attacker who compromises one environment to move laterally toward shared services or other client-management zones.",
+      "risk_score": 22,
+      "risk_band": "High",
+      "consequence_thread": {
+        "vulnerability_id": "V-02",
+        "thread": "Poor network segmentation -> unauthorized lateral movement -> critical system compromise -> wider attack impact",
+        "direct_consequence": "Attackers can pivot from one zone to sensitive services, administrative systems, or client-management interfaces.",
+        "indirect_consequence": "Larger breach scope, prolonged downtime, more complex incident response, and possible compliance violations."
+      },
+      "mapped_controls": [
+        {
+          "control_id": "C-02",
+          "vulnerability_id": "V-02",
+          "control_name": "Network segmentation and client environment isolation",
+          "control_type": "Preventive",
+          "mapped_capability": "Network security",
+          "implementation_note": "Separate management, monitoring, backup, and client access zones; enforce deny-by-default rules."
+        }
+      ],
+      "mitre_mappings": [
+        {
+          "vulnerability_id": "V-02",
+          "technique_id": "T1021",
+          "technique_name": "Remote Services",
+          "tactic": "Lateral Movement",
+          "detection_opportunity": "Detect unusual remote access across management, monitoring, and client zones.",
+          "control_focus": "Segmentation and cross-zone access restrictions"
+        },
+        {
+          "vulnerability_id": "V-02",
+          "technique_id": "T1570",
+          "technique_name": "Lateral Tool Transfer",
+          "tactic": "Lateral Movement",
+          "detection_opportunity": "Monitor file transfers between administration zones and client support systems.",
+          "control_focus": "Network isolation and administrative path control"
+        }
+      ],
+      "detection_rules": [
+        {
+          "rule_id": "DET-002",
+          "title": "Cross-zone remote service access",
+          "related_vulnerabilities": "V-02;V-07",
+          "related_attack_paths": "AP-02",
+          "techniques": "T1021;T1570",
+          "severity": "High",
+          "log_sources": "Firewall logs; EDR telemetry; Windows event logs; bastion logs; network flow logs",
+          "alert_fields": "source_host; destination_host; destination_zone; protocol; port; user_id; process_name; file_hash; bytes_out",
+          "detection_logic": "Alert when analyst workstations or monitoring hosts initiate remote service sessions or tool transfers into restricted client or management zones outside approved paths.",
+          "triage_questions": "Is the source host authorized for this zone? Was a bastion used? Did file transfer follow the session? Are there matching EDR process events?",
+          "false_positive_notes": "Approved admin sessions and vulnerability scans may trigger. Suppress only when routed through approved bastions and ticketed changes.",
+          "recommended_playbook": "PB-002 Lateral Movement Containment"
+        }
+      ]
+    },
+    {
+      "id": "V-04",
+      "name": "Inadequate Data Encryption",
+      "domain": "Data Protection",
+      "severity": "High",
+      "likelihood": "Medium",
+      "impact": "High",
+      "affected_capability": "Client data in transit and at rest",
+      "description": "Sensitive client data may be exposed if encryption, key management, or secure transport controls are weak.",
+      "risk_score": 22,
+      "risk_band": "High",
+      "consequence_thread": {
+        "vulnerability_id": "V-04",
+        "thread": "Inadequate encryption -> sensitive data exposure -> theft/interception/manipulation",
+        "direct_consequence": "Sensitive customer or client data can be intercepted or exposed at rest.",
+        "indirect_consequence": "Financial loss, identity theft, fraud exposure, regulatory penalties, and reputational harm."
+      },
+      "mapped_controls": [
+        {
+          "control_id": "C-04",
+          "vulnerability_id": "V-04",
+          "control_name": "Encryption and key management",
+          "control_type": "Preventive",
+          "mapped_capability": "Data protection",
+          "implementation_note": "Use TLS for data in transit, encryption at rest, and centralized key rotation policies."
+        }
+      ],
+      "mitre_mappings": [
+        {
+          "vulnerability_id": "V-04",
+          "technique_id": "T1041",
+          "technique_name": "Exfiltration Over C2 Channel",
+          "tactic": "Exfiltration",
+          "detection_opportunity": "Identify unusual outbound data movement and unencrypted sensitive-data transfer patterns.",
+          "control_focus": "Encryption DLP and secure transmission enforcement"
+        }
+      ],
+      "detection_rules": [
+        {
+          "rule_id": "DET-006",
+          "title": "Unusual outbound transfer of sensitive data",
+          "related_vulnerabilities": "V-04;V-09",
+          "related_attack_paths": "AP-06",
+          "techniques": "T1041;T1087",
+          "severity": "High",
+          "log_sources": "DLP logs; proxy logs; DNS logs; CASB logs; UEBA; cloud storage audit logs",
+          "alert_fields": "user_id; data_label; destination_domain; bytes_out; encryption_state; device_id; tenant_id; anomaly_score",
+          "detection_logic": "Alert when labeled sensitive data leaves expected channels, moves unencrypted, or is transferred to rare domains by users with unusual identity or entity context.",
+          "triage_questions": "What data label was involved? Was encryption enforced? Is the destination approved? Did the user recently enumerate accounts or data stores?",
+          "false_positive_notes": "Bulk reporting exports and approved vendor transfers can trigger. Tune by destination allowlists and data classification.",
+          "recommended_playbook": "PB-006 Data Exposure Response"
+        }
+      ]
+    },
+    {
+      "id": "V-07",
+      "name": "Insufficient EDR Visibility",
+      "domain": "Endpoint Detection",
+      "severity": "High",
+      "likelihood": "Medium",
+      "impact": "High",
+      "affected_capability": "EDR coverage and endpoint telemetry",
+      "description": "Coverage gaps in EDR telemetry can allow indicators of compromise to remain undetected and delay response.",
+      "risk_score": 22,
+      "risk_band": "High",
+      "consequence_thread": {
+        "vulnerability_id": "V-07",
+        "thread": "Insufficient EDR visibility -> detection gaps -> delayed/inaccurate response -> prolonged threat exposure",
+        "direct_consequence": "Important IOCs or endpoint events may not be reported or investigated in time.",
+        "indirect_consequence": "Longer dwell time, increased impact, data loss, operational costs, and compliance risk."
+      },
+      "mapped_controls": [
+        {
+          "control_id": "C-07",
+          "vulnerability_id": "V-07",
+          "control_name": "EDR coverage monitoring and telemetry quality checks",
+          "control_type": "Detective",
+          "mapped_capability": "Endpoint detection",
+          "implementation_note": "Track endpoint coverage, stale agents, missing telemetry, and critical asset coverage gaps."
+        }
+      ],
+      "mitre_mappings": [
+        {
+          "vulnerability_id": "V-07",
+          "technique_id": "T1059",
+          "technique_name": "Command and Scripting Interpreter",
+          "tactic": "Execution",
+          "detection_opportunity": "Detect suspicious PowerShell, shell, or script execution where EDR coverage is weak or missing.",
+          "control_focus": "EDR coverage and telemetry quality monitoring"
+        }
+      ],
+      "detection_rules": [
+        {
+          "rule_id": "DET-002",
+          "title": "Cross-zone remote service access",
+          "related_vulnerabilities": "V-02;V-07",
+          "related_attack_paths": "AP-02",
+          "techniques": "T1021;T1570",
+          "severity": "High",
+          "log_sources": "Firewall logs; EDR telemetry; Windows event logs; bastion logs; network flow logs",
+          "alert_fields": "source_host; destination_host; destination_zone; protocol; port; user_id; process_name; file_hash; bytes_out",
+          "detection_logic": "Alert when analyst workstations or monitoring hosts initiate remote service sessions or tool transfers into restricted client or management zones outside approved paths.",
+          "triage_questions": "Is the source host authorized for this zone? Was a bastion used? Did file transfer follow the session? Are there matching EDR process events?",
+          "false_positive_notes": "Approved admin sessions and vulnerability scans may trigger. Suppress only when routed through approved bastions and ticketed changes.",
+          "recommended_playbook": "PB-002 Lateral Movement Containment"
+        },
+        {
+          "rule_id": "DET-007",
+          "title": "Endpoint without active EDR telemetry",
+          "related_vulnerabilities": "V-07;V-06",
+          "related_attack_paths": "AP-02;AP-05",
+          "techniques": "T1059",
+          "severity": "Medium",
+          "log_sources": "EDR health; asset inventory; MDM; vulnerability management",
+          "alert_fields": "host_id; owner; last_seen; edr_status; asset_criticality; operating_system; tenant_id",
+          "detection_logic": "Alert when critical or client-facing endpoints stop sending EDR telemetry or are missing from coverage while still active in inventory or network logs.",
+          "triage_questions": "Is the endpoint decommissioned? Is the EDR agent unhealthy? Is the host still communicating on the network? Is it tied to a client support path?",
+          "false_positive_notes": "Offline devices and rebuilds can trigger. Correlate with inventory status and network activity.",
+          "recommended_playbook": "PB-007 EDR Coverage Restoration"
+        }
+      ]
+    },
+    {
+      "id": "V-08",
+      "name": "Shared Access Risks in Backup and Recovery",
+      "domain": "Resilience",
+      "severity": "High",
+      "likelihood": "Medium",
+      "impact": "High",
+      "affected_capability": "Backup and recovery systems",
+      "description": "Shared or poorly controlled access to backups can enable unauthorized deletion, corruption, or ransomware impact on recovery paths.",
+      "risk_score": 22,
+      "risk_band": "High",
+      "consequence_thread": {
+        "vulnerability_id": "V-08",
+        "thread": "Shared backup access -> unauthorized backup access -> corruption/deletion/ransomware impact",
+        "direct_consequence": "Attackers may delete or corrupt backups and prevent reliable recovery.",
+        "indirect_consequence": "Extended downtime, failed recovery, permanent data loss, and severe operational disruption."
+      },
+      "mapped_controls": [
+        {
+          "control_id": "C-08",
+          "vulnerability_id": "V-08",
+          "control_name": "Privileged backup access control and immutable backups",
+          "control_type": "Preventive",
+          "mapped_capability": "Resilience",
+          "implementation_note": "Separate backup admin roles, require MFA, maintain immutable backup tiers, and test restores."
+        }
+      ],
+      "mitre_mappings": [
+        {
+          "vulnerability_id": "V-08",
+          "technique_id": "T1486",
+          "technique_name": "Data Encrypted for Impact",
+          "tactic": "Impact",
+          "detection_opportunity": "Monitor backup deletion, backup agent tampering, unusual restore failure, and encryption activity.",
+          "control_focus": "Immutable backups and privileged backup access controls"
+        }
+      ],
+      "detection_rules": [
+        {
+          "rule_id": "DET-003",
+          "title": "Backup deletion or recovery tampering",
+          "related_vulnerabilities": "V-03;V-08",
+          "related_attack_paths": "AP-03",
+          "techniques": "T1486;T1078",
+          "severity": "Critical",
+          "log_sources": "Backup platform audit logs; IAM logs; EDR telemetry; storage logs",
+          "alert_fields": "actor; backup_job; repository; delete_count; restore_status; privilege_level; source_ip; timestamp",
+          "detection_logic": "Alert on unusual backup deletion, retention-policy changes, disabled backup jobs, failed restore attempts, or privileged backup-console access followed by destructive actions.",
+          "triage_questions": "Who performed the action? Was there an approved change? Are immutable snapshots intact? Are multiple tenants affected? Is ransomware telemetry present?",
+          "false_positive_notes": "Maintenance windows and lifecycle pruning can be noisy. Correlate destructive actions with change records and privileged-login context.",
+          "recommended_playbook": "PB-003 Backup Resilience and Ransomware Response"
+        }
+      ]
+    },
+    {
+      "id": "V-10",
+      "name": "Single Point of Failure in SOAR",
+      "domain": "Security Automation",
+      "severity": "High",
+      "likelihood": "Medium",
+      "impact": "High",
+      "affected_capability": "SOAR platform and response workflows",
+      "description": "If the SOAR platform fails or is compromised, incident-response automation and coordination may be degraded.",
+      "risk_score": 22,
+      "risk_band": "High",
+      "consequence_thread": {
+        "vulnerability_id": "V-10",
+        "thread": "SOAR single point of failure -> compromise/downtime -> loss of response automation -> increased attack exposure",
+        "direct_consequence": "Incident response workflows may fail or slow down during an active incident.",
+        "indirect_consequence": "Higher MTTD/MTTR, inefficient incident handling, operational disruption, data breach, and regulatory penalties."
+      },
+      "mapped_controls": [
+        {
+          "control_id": "C-10",
+          "vulnerability_id": "V-10",
+          "control_name": "SOAR high availability and manual fallback playbooks",
+          "control_type": "Corrective",
+          "mapped_capability": "Security automation",
+          "implementation_note": "Define HA architecture, backup response procedures, manual runbooks, and periodic failover exercises."
+        }
+      ],
+      "mitre_mappings": [
+        {
+          "vulnerability_id": "V-10",
+          "technique_id": "T1562",
+          "technique_name": "Impair Defenses",
+          "tactic": "Defense Evasion",
+          "detection_opportunity": "Detect SOAR connector failures, playbook disablement, credential changes, and alert pipeline suppression.",
+          "control_focus": "SOAR high availability and manual fallback response"
+        }
+      ],
+      "detection_rules": [
+        {
+          "rule_id": "DET-005",
+          "title": "SOAR playbook disabled or alert pipeline degraded",
+          "related_vulnerabilities": "V-10;V-09",
+          "related_attack_paths": "AP-05",
+          "techniques": "T1562",
+          "severity": "High",
+          "log_sources": "SOAR audit logs; SIEM health logs; connector telemetry; alert queue metrics",
+          "alert_fields": "connector_name; playbook_name; actor; action; queue_depth; last_success_time; error_rate; tenant_id",
+          "detection_logic": "Alert when a production playbook, connector, or alert-forwarding path is disabled, errors spike, or alert queues stop moving during active security operations.",
+          "triage_questions": "Was this a planned change? Which detections lost automation? Is manual triage active? Are credentials or API tokens changed?",
+          "false_positive_notes": "Planned maintenance can trigger. Require change-ticket correlation and time-bounded suppression.",
+          "recommended_playbook": "PB-005 SOAR Failover and Manual Triage"
+        }
+      ]
+    },
+    {
+      "id": "V-06",
+      "name": "Inadequate Scope and Superficial Assessments",
+      "domain": "Assessment",
+      "severity": "Medium",
+      "likelihood": "High",
+      "impact": "High",
+      "affected_capability": "Vulnerability assessments and audits",
+      "description": "Shallow assessments may miss systemic weaknesses in client environments or the MSSP operating model.",
+      "risk_score": 21,
+      "risk_band": "High",
+      "consequence_thread": {
+        "vulnerability_id": "V-06",
+        "thread": "Superficial assessments -> overlooked vulnerabilities -> exploitation of unknown weaknesses -> breach or system compromise",
+        "direct_consequence": "Critical weaknesses may remain unidentified and unmitigated.",
+        "indirect_consequence": "Systemic security gaps persist, increasing risk of breach, downtime, and poor defensive planning."
+      },
+      "mapped_controls": [
+        {
+          "control_id": "C-06",
+          "vulnerability_id": "V-06",
+          "control_name": "Assessment scope checklist and evidence review",
+          "control_type": "Detective",
+          "mapped_capability": "Security assessment",
+          "implementation_note": "Require full-scope asset, identity, network, and detection coverage before closing assessments."
+        }
+      ],
+      "mitre_mappings": [
+        {
+          "vulnerability_id": "V-06",
+          "technique_id": "T1595",
+          "technique_name": "Active Scanning",
+          "tactic": "Reconnaissance",
+          "detection_opportunity": "Detect external and internal scanning against unmanaged or out-of-scope assets.",
+          "control_focus": "Asset inventory and assessment scope validation"
+        }
+      ],
+      "detection_rules": [
+        {
+          "rule_id": "DET-004",
+          "title": "Exploit attempt against unpatched exposed service",
+          "related_vulnerabilities": "V-05;V-06",
+          "related_attack_paths": "AP-04",
+          "techniques": "T1190;T1595",
+          "severity": "High",
+          "log_sources": "Vulnerability scanner; WAF; IDS/IPS; web server logs; cloud security posture data",
+          "alert_fields": "asset_id; cve; exploit_uri; scanner_source; public_exposure; patch_status; response_code; user_agent",
+          "detection_logic": "Alert when an internet-facing asset with overdue critical patches receives exploit-like traffic, scanning, or suspicious payload patterns.",
+          "triage_questions": "Is the asset internet-facing? Is the CVE exploitable? Was the exploit successful? Is there post-exploitation behavior?",
+          "false_positive_notes": "Benign scanners and security assessments may trigger. Prioritize when public exposure and overdue patch status are both true.",
+          "recommended_playbook": "PB-004 Exposed Service Exploitation Response"
+        },
+        {
+          "rule_id": "DET-007",
+          "title": "Endpoint without active EDR telemetry",
+          "related_vulnerabilities": "V-07;V-06",
+          "related_attack_paths": "AP-02;AP-05",
+          "techniques": "T1059",
+          "severity": "Medium",
+          "log_sources": "EDR health; asset inventory; MDM; vulnerability management",
+          "alert_fields": "host_id; owner; last_seen; edr_status; asset_criticality; operating_system; tenant_id",
+          "detection_logic": "Alert when critical or client-facing endpoints stop sending EDR telemetry or are missing from coverage while still active in inventory or network logs.",
+          "triage_questions": "Is the endpoint decommissioned? Is the EDR agent unhealthy? Is the host still communicating on the network? Is it tied to a client support path?",
+          "false_positive_notes": "Offline devices and rebuilds can trigger. Correlate with inventory status and network activity.",
+          "recommended_playbook": "PB-007 EDR Coverage Restoration"
+        }
+      ]
+    },
+    {
+      "id": "V-01",
+      "name": "Insufficient Security Awareness Training",
+      "domain": "People",
+      "severity": "Medium",
+      "likelihood": "High",
+      "impact": "Medium",
+      "affected_capability": "Security operations staff",
+      "description": "MSSP analysts and support staff may be vulnerable to phishing, social engineering, or unsafe handling of client data if training is inconsistent.",
+      "risk_score": 18,
+      "risk_band": "Medium",
+      "consequence_thread": {
+        "vulnerability_id": "V-01",
+        "thread": "Insufficient security awareness training -> reduced vigilance -> phishing/social engineering success -> credential or system compromise",
+        "direct_consequence": "Credentials, analyst workstations, or internal systems may be compromised.",
+        "indirect_consequence": "Client data exposure, reputational damage, regulatory fines, and reduced trust in the MSSP."
+      },
+      "mapped_controls": [
+        {
+          "control_id": "C-01",
+          "vulnerability_id": "V-01",
+          "control_name": "Security awareness and phishing simulations",
+          "control_type": "Preventive",
+          "mapped_capability": "Training",
+          "implementation_note": "Quarterly training with role-based scenarios for SOC analysts, client success, and administrators."
+        }
+      ],
+      "mitre_mappings": [
+        {
+          "vulnerability_id": "V-01",
+          "technique_id": "T1566",
+          "technique_name": "Phishing",
+          "tactic": "Initial Access",
+          "detection_opportunity": "Monitor suspicious email links, attachment execution, credential submission, and analyst-reported phishing.",
+          "control_focus": "Security awareness and email security validation"
+        }
+      ],
+      "detection_rules": [
+        {
+          "rule_id": "DET-001",
+          "title": "Impossible travel or unusual privileged login",
+          "related_vulnerabilities": "V-01;V-03",
+          "related_attack_paths": "AP-01",
+          "techniques": "T1078;T1566",
+          "severity": "High",
+          "log_sources": "Identity provider logs; VPN logs; PAM logs; client console audit logs",
+          "alert_fields": "user_id; source_ip; geo_location; auth_method; mfa_result; role; target_console; timestamp",
+          "detection_logic": "Alert when a privileged user authenticates from a new country or impossible-travel location, fails MFA repeatedly, or accesses a client console outside normal support hours.",
+          "triage_questions": "Was MFA satisfied? Is this a known travel/VPN pattern? Did the account access multiple client tenants? Was a new role or token created after login?",
+          "false_positive_notes": "Travel, VPN exit nodes, emergency maintenance, and shared support accounts can create noise. Tune with approved travel and maintenance windows.",
+          "recommended_playbook": "PB-001 Credential Compromise Response"
+        }
+      ]
+    },
+    {
+      "id": "V-09",
+      "name": "Poor UEBA Data Enrichment",
+      "domain": "Detection Engineering",
+      "severity": "Medium",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "affected_capability": "UEBA and correlation logic",
+      "description": "Weak enrichment and correlation can cause missed anomalies, false positives, and delayed response to emerging threats.",
+      "risk_score": 16,
+      "risk_band": "Medium",
+      "consequence_thread": {
+        "vulnerability_id": "V-09",
+        "thread": "Poor UEBA enrichment -> inaccurate detection -> missed anomalies/false positives -> inadequate response",
+        "direct_consequence": "UEBA may miss suspicious behavior or overwhelm analysts with poor-quality alerts.",
+        "indirect_consequence": "Delayed response, higher breach probability, analyst fatigue, monetary loss, and reputational harm."
+      },
+      "mapped_controls": [
+        {
+          "control_id": "C-09",
+          "vulnerability_id": "V-09",
+          "control_name": "UEBA enrichment and correlation quality review",
+          "control_type": "Detective",
+          "mapped_capability": "Detection engineering",
+          "implementation_note": "Correlate identity, endpoint, network, and cloud signals; track false positive and false negative patterns."
+        }
+      ],
+      "mitre_mappings": [
+        {
+          "vulnerability_id": "V-09",
+          "technique_id": "T1087",
+          "technique_name": "Account Discovery",
+          "tactic": "Discovery",
+          "detection_opportunity": "Detect anomalous identity enumeration when UEBA correlation is missing context.",
+          "control_focus": "UEBA enrichment and identity telemetry correlation"
+        }
+      ],
+      "detection_rules": [
+        {
+          "rule_id": "DET-005",
+          "title": "SOAR playbook disabled or alert pipeline degraded",
+          "related_vulnerabilities": "V-10;V-09",
+          "related_attack_paths": "AP-05",
+          "techniques": "T1562",
+          "severity": "High",
+          "log_sources": "SOAR audit logs; SIEM health logs; connector telemetry; alert queue metrics",
+          "alert_fields": "connector_name; playbook_name; actor; action; queue_depth; last_success_time; error_rate; tenant_id",
+          "detection_logic": "Alert when a production playbook, connector, or alert-forwarding path is disabled, errors spike, or alert queues stop moving during active security operations.",
+          "triage_questions": "Was this a planned change? Which detections lost automation? Is manual triage active? Are credentials or API tokens changed?",
+          "false_positive_notes": "Planned maintenance can trigger. Require change-ticket correlation and time-bounded suppression.",
+          "recommended_playbook": "PB-005 SOAR Failover and Manual Triage"
+        },
+        {
+          "rule_id": "DET-006",
+          "title": "Unusual outbound transfer of sensitive data",
+          "related_vulnerabilities": "V-04;V-09",
+          "related_attack_paths": "AP-06",
+          "techniques": "T1041;T1087",
+          "severity": "High",
+          "log_sources": "DLP logs; proxy logs; DNS logs; CASB logs; UEBA; cloud storage audit logs",
+          "alert_fields": "user_id; data_label; destination_domain; bytes_out; encryption_state; device_id; tenant_id; anomaly_score",
+          "detection_logic": "Alert when labeled sensitive data leaves expected channels, moves unencrypted, or is transferred to rare domains by users with unusual identity or entity context.",
+          "triage_questions": "What data label was involved? Was encryption enforced? Is the destination approved? Did the user recently enumerate accounts or data stores?",
+          "false_positive_notes": "Bulk reporting exports and approved vendor transfers can trigger. Tune by destination allowlists and data classification.",
+          "recommended_playbook": "PB-006 Data Exposure Response"
+        },
+        {
+          "rule_id": "DET-008",
+          "title": "UEBA enrichment failure or identity context gap",
+          "related_vulnerabilities": "V-09;V-03",
+          "related_attack_paths": "AP-05;AP-06",
+          "techniques": "T1087",
+          "severity": "Medium",
+          "log_sources": "UEBA pipeline logs; identity directory; HRIS/role feed; SIEM parsing logs",
+          "alert_fields": "identity_id; enrichment_field; missing_attribute_count; feed_name; parse_error; anomaly_type; tenant_id",
+          "detection_logic": "Alert when UEBA events are missing key enrichment fields such as role, department, privileged status, tenant mapping, or device context.",
+          "triage_questions": "Which enrichment source failed? Did high-risk detections lose context? Are privileged users affected? Is there parsing drift after a schema change?",
+          "false_positive_notes": "Temporary feed latency may trigger. Escalate when failures persist or affect privileged/security-admin identities.",
+          "recommended_playbook": "PB-008 UEBA Enrichment Recovery"
+        }
+      ]
+    }
+  ],
+  "attack_paths": [
+    {
+      "path_id": "AP-03",
+      "title": "Ransomware impact through backup access weakness",
+      "entry_vector": "Privileged backup account compromise",
+      "steps": "Credential theft -> privileged backup access -> backup deletion/corruption -> ransomware deployment -> failed recovery",
+      "impacted_vulnerabilities": "V-03;V-08",
+      "business_impact": "Extended downtime, failed restoration, operational disruption, and severe client impact",
+      "priority": "Critical",
+      "step_list": [
+        "Credential theft",
+        "privileged backup access",
+        "backup deletion/corruption",
+        "ransomware deployment",
+        "failed recovery"
+      ],
+      "impacted_vulnerability_list": [
+        "V-03",
+        "V-08"
+      ]
+    },
+    {
+      "path_id": "AP-01",
+      "title": "Credential compromise to client console access",
+      "entry_vector": "Phishing or stolen credentials",
+      "steps": "Phishing email -> credential theft -> valid account login -> privilege misuse -> client-management console access",
+      "impacted_vulnerabilities": "V-01;V-03",
+      "business_impact": "Unauthorized client access, data exposure, compliance breach, and loss of client trust",
+      "priority": "High",
+      "step_list": [
+        "Phishing email",
+        "credential theft",
+        "valid account login",
+        "privilege misuse",
+        "client-management console access"
+      ],
+      "impacted_vulnerability_list": [
+        "V-01",
+        "V-03"
+      ]
+    },
+    {
+      "path_id": "AP-02",
+      "title": "Lateral movement across weakly segmented MSSP zones",
+      "entry_vector": "Compromised analyst workstation",
+      "steps": "Endpoint compromise -> remote service access -> lateral movement -> shared monitoring service compromise -> multi-client exposure",
+      "impacted_vulnerabilities": "V-02;V-07",
+      "business_impact": "Expanded blast radius, longer dwell time, cross-client incident impact, and difficult containment",
+      "priority": "High",
+      "step_list": [
+        "Endpoint compromise",
+        "remote service access",
+        "lateral movement",
+        "shared monitoring service compromise",
+        "multi-client exposure"
+      ],
+      "impacted_vulnerability_list": [
+        "V-02",
+        "V-07"
+      ]
+    },
+    {
+      "path_id": "AP-04",
+      "title": "Exploitation of unpatched exposed service",
+      "entry_vector": "Known public-facing vulnerability",
+      "steps": "Reconnaissance -> exploit unpatched service -> malware deployment -> data exfiltration or persistence",
+      "impacted_vulnerabilities": "V-05;V-06",
+      "business_impact": "System compromise, regulatory exposure, emergency remediation, and client confidence loss",
+      "priority": "High",
+      "step_list": [
+        "Reconnaissance",
+        "exploit unpatched service",
+        "malware deployment",
+        "data exfiltration or persistence"
+      ],
+      "impacted_vulnerability_list": [
+        "V-05",
+        "V-06"
+      ]
+    },
+    {
+      "path_id": "AP-06",
+      "title": "Data exposure through weak encryption and outbound transfer",
+      "entry_vector": "Unprotected data transfer path",
+      "steps": "Sensitive data handling -> weak encryption -> suspicious outbound transfer -> interception or exfiltration",
+      "impacted_vulnerabilities": "V-04;V-09",
+      "business_impact": "PII exposure, fraud risk, legal exposure, and reputational damage",
+      "priority": "High",
+      "step_list": [
+        "Sensitive data handling",
+        "weak encryption",
+        "suspicious outbound transfer",
+        "interception or exfiltration"
+      ],
+      "impacted_vulnerability_list": [
+        "V-04",
+        "V-09"
+      ]
+    },
+    {
+      "path_id": "AP-05",
+      "title": "Detection failure from UEBA and SOAR weakness",
+      "entry_vector": "Alert-quality degradation or SOAR outage",
+      "steps": "Poor enrichment -> missed anomaly -> delayed triage -> SOAR workflow failure -> prolonged response",
+      "impacted_vulnerabilities": "V-09;V-10",
+      "business_impact": "Higher MTTD/MTTR, analyst overload, missed incidents, and operational risk",
+      "priority": "Medium",
+      "step_list": [
+        "Poor enrichment",
+        "missed anomaly",
+        "delayed triage",
+        "SOAR workflow failure",
+        "prolonged response"
+      ],
+      "impacted_vulnerability_list": [
+        "V-09",
+        "V-10"
+      ]
+    }
+  ],
+  "detection_rules": [
+    {
+      "rule_id": "DET-003",
+      "title": "Backup deletion or recovery tampering",
+      "related_vulnerabilities": "V-03;V-08",
+      "related_attack_paths": "AP-03",
+      "techniques": "T1486;T1078",
+      "severity": "Critical",
+      "log_sources": "Backup platform audit logs; IAM logs; EDR telemetry; storage logs",
+      "alert_fields": "actor; backup_job; repository; delete_count; restore_status; privilege_level; source_ip; timestamp",
+      "detection_logic": "Alert on unusual backup deletion, retention-policy changes, disabled backup jobs, failed restore attempts, or privileged backup-console access followed by destructive actions.",
+      "triage_questions": "Who performed the action? Was there an approved change? Are immutable snapshots intact? Are multiple tenants affected? Is ransomware telemetry present?",
+      "false_positive_notes": "Maintenance windows and lifecycle pruning can be noisy. Correlate destructive actions with change records and privileged-login context.",
+      "recommended_playbook": "PB-003 Backup Resilience and Ransomware Response",
+      "related_vulnerability_list": [
+        "V-03",
+        "V-08"
+      ],
+      "related_attack_path_list": [
+        "AP-03"
+      ],
+      "technique_list": [
+        "T1486",
+        "T1078"
+      ],
+      "log_source_list": [
+        "Backup platform audit logs",
+        "IAM logs",
+        "EDR telemetry",
+        "storage logs"
+      ],
+      "alert_field_list": [
+        "actor",
+        "backup_job",
+        "repository",
+        "delete_count",
+        "restore_status",
+        "privilege_level",
+        "source_ip",
+        "timestamp"
+      ],
+      "triage_question_list": [
+        "Who performed the action? Was there an approved change? Are immutable snapshots intact? Are multiple tenants affected? Is ransomware telemetry present?"
+      ]
+    },
+    {
+      "rule_id": "DET-001",
+      "title": "Impossible travel or unusual privileged login",
+      "related_vulnerabilities": "V-01;V-03",
+      "related_attack_paths": "AP-01",
+      "techniques": "T1078;T1566",
+      "severity": "High",
+      "log_sources": "Identity provider logs; VPN logs; PAM logs; client console audit logs",
+      "alert_fields": "user_id; source_ip; geo_location; auth_method; mfa_result; role; target_console; timestamp",
+      "detection_logic": "Alert when a privileged user authenticates from a new country or impossible-travel location, fails MFA repeatedly, or accesses a client console outside normal support hours.",
+      "triage_questions": "Was MFA satisfied? Is this a known travel/VPN pattern? Did the account access multiple client tenants? Was a new role or token created after login?",
+      "false_positive_notes": "Travel, VPN exit nodes, emergency maintenance, and shared support accounts can create noise. Tune with approved travel and maintenance windows.",
+      "recommended_playbook": "PB-001 Credential Compromise Response",
+      "related_vulnerability_list": [
+        "V-01",
+        "V-03"
+      ],
+      "related_attack_path_list": [
+        "AP-01"
+      ],
+      "technique_list": [
+        "T1078",
+        "T1566"
+      ],
+      "log_source_list": [
+        "Identity provider logs",
+        "VPN logs",
+        "PAM logs",
+        "client console audit logs"
+      ],
+      "alert_field_list": [
+        "user_id",
+        "source_ip",
+        "geo_location",
+        "auth_method",
+        "mfa_result",
+        "role",
+        "target_console",
+        "timestamp"
+      ],
+      "triage_question_list": [
+        "Was MFA satisfied? Is this a known travel/VPN pattern? Did the account access multiple client tenants? Was a new role or token created after login?"
+      ]
+    },
+    {
+      "rule_id": "DET-002",
+      "title": "Cross-zone remote service access",
+      "related_vulnerabilities": "V-02;V-07",
+      "related_attack_paths": "AP-02",
+      "techniques": "T1021;T1570",
+      "severity": "High",
+      "log_sources": "Firewall logs; EDR telemetry; Windows event logs; bastion logs; network flow logs",
+      "alert_fields": "source_host; destination_host; destination_zone; protocol; port; user_id; process_name; file_hash; bytes_out",
+      "detection_logic": "Alert when analyst workstations or monitoring hosts initiate remote service sessions or tool transfers into restricted client or management zones outside approved paths.",
+      "triage_questions": "Is the source host authorized for this zone? Was a bastion used? Did file transfer follow the session? Are there matching EDR process events?",
+      "false_positive_notes": "Approved admin sessions and vulnerability scans may trigger. Suppress only when routed through approved bastions and ticketed changes.",
+      "recommended_playbook": "PB-002 Lateral Movement Containment",
+      "related_vulnerability_list": [
+        "V-02",
+        "V-07"
+      ],
+      "related_attack_path_list": [
+        "AP-02"
+      ],
+      "technique_list": [
+        "T1021",
+        "T1570"
+      ],
+      "log_source_list": [
+        "Firewall logs",
+        "EDR telemetry",
+        "Windows event logs",
+        "bastion logs",
+        "network flow logs"
+      ],
+      "alert_field_list": [
+        "source_host",
+        "destination_host",
+        "destination_zone",
+        "protocol",
+        "port",
+        "user_id",
+        "process_name",
+        "file_hash",
+        "bytes_out"
+      ],
+      "triage_question_list": [
+        "Is the source host authorized for this zone? Was a bastion used? Did file transfer follow the session? Are there matching EDR process events?"
+      ]
+    },
+    {
+      "rule_id": "DET-004",
+      "title": "Exploit attempt against unpatched exposed service",
+      "related_vulnerabilities": "V-05;V-06",
+      "related_attack_paths": "AP-04",
+      "techniques": "T1190;T1595",
+      "severity": "High",
+      "log_sources": "Vulnerability scanner; WAF; IDS/IPS; web server logs; cloud security posture data",
+      "alert_fields": "asset_id; cve; exploit_uri; scanner_source; public_exposure; patch_status; response_code; user_agent",
+      "detection_logic": "Alert when an internet-facing asset with overdue critical patches receives exploit-like traffic, scanning, or suspicious payload patterns.",
+      "triage_questions": "Is the asset internet-facing? Is the CVE exploitable? Was the exploit successful? Is there post-exploitation behavior?",
+      "false_positive_notes": "Benign scanners and security assessments may trigger. Prioritize when public exposure and overdue patch status are both true.",
+      "recommended_playbook": "PB-004 Exposed Service Exploitation Response",
+      "related_vulnerability_list": [
+        "V-05",
+        "V-06"
+      ],
+      "related_attack_path_list": [
+        "AP-04"
+      ],
+      "technique_list": [
+        "T1190",
+        "T1595"
+      ],
+      "log_source_list": [
+        "Vulnerability scanner",
+        "WAF",
+        "IDS/IPS",
+        "web server logs",
+        "cloud security posture data"
+      ],
+      "alert_field_list": [
+        "asset_id",
+        "cve",
+        "exploit_uri",
+        "scanner_source",
+        "public_exposure",
+        "patch_status",
+        "response_code",
+        "user_agent"
+      ],
+      "triage_question_list": [
+        "Is the asset internet-facing? Is the CVE exploitable? Was the exploit successful? Is there post-exploitation behavior?"
+      ]
+    },
+    {
+      "rule_id": "DET-005",
+      "title": "SOAR playbook disabled or alert pipeline degraded",
+      "related_vulnerabilities": "V-10;V-09",
+      "related_attack_paths": "AP-05",
+      "techniques": "T1562",
+      "severity": "High",
+      "log_sources": "SOAR audit logs; SIEM health logs; connector telemetry; alert queue metrics",
+      "alert_fields": "connector_name; playbook_name; actor; action; queue_depth; last_success_time; error_rate; tenant_id",
+      "detection_logic": "Alert when a production playbook, connector, or alert-forwarding path is disabled, errors spike, or alert queues stop moving during active security operations.",
+      "triage_questions": "Was this a planned change? Which detections lost automation? Is manual triage active? Are credentials or API tokens changed?",
+      "false_positive_notes": "Planned maintenance can trigger. Require change-ticket correlation and time-bounded suppression.",
+      "recommended_playbook": "PB-005 SOAR Failover and Manual Triage",
+      "related_vulnerability_list": [
+        "V-10",
+        "V-09"
+      ],
+      "related_attack_path_list": [
+        "AP-05"
+      ],
+      "technique_list": [
+        "T1562"
+      ],
+      "log_source_list": [
+        "SOAR audit logs",
+        "SIEM health logs",
+        "connector telemetry",
+        "alert queue metrics"
+      ],
+      "alert_field_list": [
+        "connector_name",
+        "playbook_name",
+        "actor",
+        "action",
+        "queue_depth",
+        "last_success_time",
+        "error_rate",
+        "tenant_id"
+      ],
+      "triage_question_list": [
+        "Was this a planned change? Which detections lost automation? Is manual triage active? Are credentials or API tokens changed?"
+      ]
+    },
+    {
+      "rule_id": "DET-006",
+      "title": "Unusual outbound transfer of sensitive data",
+      "related_vulnerabilities": "V-04;V-09",
+      "related_attack_paths": "AP-06",
+      "techniques": "T1041;T1087",
+      "severity": "High",
+      "log_sources": "DLP logs; proxy logs; DNS logs; CASB logs; UEBA; cloud storage audit logs",
+      "alert_fields": "user_id; data_label; destination_domain; bytes_out; encryption_state; device_id; tenant_id; anomaly_score",
+      "detection_logic": "Alert when labeled sensitive data leaves expected channels, moves unencrypted, or is transferred to rare domains by users with unusual identity or entity context.",
+      "triage_questions": "What data label was involved? Was encryption enforced? Is the destination approved? Did the user recently enumerate accounts or data stores?",
+      "false_positive_notes": "Bulk reporting exports and approved vendor transfers can trigger. Tune by destination allowlists and data classification.",
+      "recommended_playbook": "PB-006 Data Exposure Response",
+      "related_vulnerability_list": [
+        "V-04",
+        "V-09"
+      ],
+      "related_attack_path_list": [
+        "AP-06"
+      ],
+      "technique_list": [
+        "T1041",
+        "T1087"
+      ],
+      "log_source_list": [
+        "DLP logs",
+        "proxy logs",
+        "DNS logs",
+        "CASB logs",
+        "UEBA",
+        "cloud storage audit logs"
+      ],
+      "alert_field_list": [
+        "user_id",
+        "data_label",
+        "destination_domain",
+        "bytes_out",
+        "encryption_state",
+        "device_id",
+        "tenant_id",
+        "anomaly_score"
+      ],
+      "triage_question_list": [
+        "What data label was involved? Was encryption enforced? Is the destination approved? Did the user recently enumerate accounts or data stores?"
+      ]
+    },
+    {
+      "rule_id": "DET-007",
+      "title": "Endpoint without active EDR telemetry",
+      "related_vulnerabilities": "V-07;V-06",
+      "related_attack_paths": "AP-02;AP-05",
+      "techniques": "T1059",
+      "severity": "Medium",
+      "log_sources": "EDR health; asset inventory; MDM; vulnerability management",
+      "alert_fields": "host_id; owner; last_seen; edr_status; asset_criticality; operating_system; tenant_id",
+      "detection_logic": "Alert when critical or client-facing endpoints stop sending EDR telemetry or are missing from coverage while still active in inventory or network logs.",
+      "triage_questions": "Is the endpoint decommissioned? Is the EDR agent unhealthy? Is the host still communicating on the network? Is it tied to a client support path?",
+      "false_positive_notes": "Offline devices and rebuilds can trigger. Correlate with inventory status and network activity.",
+      "recommended_playbook": "PB-007 EDR Coverage Restoration",
+      "related_vulnerability_list": [
+        "V-07",
+        "V-06"
+      ],
+      "related_attack_path_list": [
+        "AP-02",
+        "AP-05"
+      ],
+      "technique_list": [
+        "T1059"
+      ],
+      "log_source_list": [
+        "EDR health",
+        "asset inventory",
+        "MDM",
+        "vulnerability management"
+      ],
+      "alert_field_list": [
+        "host_id",
+        "owner",
+        "last_seen",
+        "edr_status",
+        "asset_criticality",
+        "operating_system",
+        "tenant_id"
+      ],
+      "triage_question_list": [
+        "Is the endpoint decommissioned? Is the EDR agent unhealthy? Is the host still communicating on the network? Is it tied to a client support path?"
+      ]
+    },
+    {
+      "rule_id": "DET-008",
+      "title": "UEBA enrichment failure or identity context gap",
+      "related_vulnerabilities": "V-09;V-03",
+      "related_attack_paths": "AP-05;AP-06",
+      "techniques": "T1087",
+      "severity": "Medium",
+      "log_sources": "UEBA pipeline logs; identity directory; HRIS/role feed; SIEM parsing logs",
+      "alert_fields": "identity_id; enrichment_field; missing_attribute_count; feed_name; parse_error; anomaly_type; tenant_id",
+      "detection_logic": "Alert when UEBA events are missing key enrichment fields such as role, department, privileged status, tenant mapping, or device context.",
+      "triage_questions": "Which enrichment source failed? Did high-risk detections lose context? Are privileged users affected? Is there parsing drift after a schema change?",
+      "false_positive_notes": "Temporary feed latency may trigger. Escalate when failures persist or affect privileged/security-admin identities.",
+      "recommended_playbook": "PB-008 UEBA Enrichment Recovery",
+      "related_vulnerability_list": [
+        "V-09",
+        "V-03"
+      ],
+      "related_attack_path_list": [
+        "AP-05",
+        "AP-06"
+      ],
+      "technique_list": [
+        "T1087"
+      ],
+      "log_source_list": [
+        "UEBA pipeline logs",
+        "identity directory",
+        "HRIS/role feed",
+        "SIEM parsing logs"
+      ],
+      "alert_field_list": [
+        "identity_id",
+        "enrichment_field",
+        "missing_attribute_count",
+        "feed_name",
+        "parse_error",
+        "anomaly_type",
+        "tenant_id"
+      ],
+      "triage_question_list": [
+        "Which enrichment source failed? Did high-risk detections lose context? Are privileged users affected? Is there parsing drift after a schema change?"
+      ]
+    }
+  ],
+  "triage_matrix": [
+    {
+      "severity": "Critical",
+      "initial_sla": "15 minutes",
+      "owner": "SOC Lead + Incident Commander",
+      "required_context": "tenant impact, privileged actor, affected control plane, backup state, active containment status",
+      "first_actions": "Open major incident bridge; preserve logs; contain affected identity or host; notify platform owner",
+      "escalation_trigger": "multi-tenant exposure, backup destruction, active ransomware, confirmed data exfiltration",
+      "required_context_list": [
+        "tenant impact, privileged actor, affected control plane, backup state, active containment status"
+      ],
+      "first_action_list": [
+        "Open major incident bridge",
+        "preserve logs",
+        "contain affected identity or host",
+        "notify platform owner"
+      ]
+    },
+    {
+      "severity": "High",
+      "initial_sla": "30 minutes",
+      "owner": "Tier 2 SOC Analyst",
+      "required_context": "user, host, tenant, MITRE technique, related alerts, change-ticket status",
+      "first_actions": "Validate alert; enrich identity/asset context; scope blast radius; run playbook",
+      "escalation_trigger": "privileged account involved, client console access, lateral movement, failed containment",
+      "required_context_list": [
+        "user, host, tenant, MITRE technique, related alerts, change-ticket status"
+      ],
+      "first_action_list": [
+        "Validate alert",
+        "enrich identity/asset context",
+        "scope blast radius",
+        "run playbook"
+      ]
+    },
+    {
+      "severity": "Medium",
+      "initial_sla": "4 hours",
+      "owner": "Tier 1 SOC Analyst",
+      "required_context": "asset criticality, recent changes, normal baseline, enrichment quality",
+      "first_actions": "Triage false positives; attach evidence; route to responsible owner",
+      "escalation_trigger": "repeated occurrence, coverage gap on critical asset, correlated high-severity signal",
+      "required_context_list": [
+        "asset criticality, recent changes, normal baseline, enrichment quality"
+      ],
+      "first_action_list": [
+        "Triage false positives",
+        "attach evidence",
+        "route to responsible owner"
+      ]
+    },
+    {
+      "severity": "Low",
+      "initial_sla": "1 business day",
+      "owner": "Queue Owner",
+      "required_context": "basic alert fields, asset owner, business context",
+      "first_actions": "Document and close or tune; add watchlist if needed",
+      "escalation_trigger": "pattern repeats or maps to a high-priority attack path",
+      "required_context_list": [
+        "basic alert fields, asset owner, business context"
+      ],
+      "first_action_list": [
+        "Document and close or tune",
+        "add watchlist if needed"
+      ]
+    }
+  ],
+  "soc_use_cases": [
+    {
+      "use_case_id": "UC-001",
+      "title": "Detect credential compromise before client console access",
+      "primary_rule": "DET-001",
+      "objective": "Reduce risk of unauthorized client-environment access",
+      "success_metric": "Privileged anomalous login triaged within 30 minutes",
+      "notes": "Maps to phishing and weak access control consequence threads"
+    },
+    {
+      "use_case_id": "UC-002",
+      "title": "Detect lateral movement across MSSP support zones",
+      "primary_rule": "DET-002",
+      "objective": "Limit cross-client blast radius",
+      "success_metric": "Unauthorized cross-zone session blocked or contained",
+      "notes": "Requires firewall and EDR telemetry correlation"
+    },
+    {
+      "use_case_id": "UC-003",
+      "title": "Protect backup recovery capability during ransomware events",
+      "primary_rule": "DET-003",
+      "objective": "Preserve recovery options",
+      "success_metric": "Backup tampering investigated within 15 minutes",
+      "notes": "High-priority control for ransomware resilience"
+    },
+    {
+      "use_case_id": "UC-004",
+      "title": "Prioritize exposed-service exploitation against overdue patches",
+      "primary_rule": "DET-004",
+      "objective": "Connect vulnerability management with live exploit telemetry",
+      "success_metric": "Critical exposed assets remediated or contained",
+      "notes": "Combines patch SLA and WAF/IDS evidence"
+    },
+    {
+      "use_case_id": "UC-005",
+      "title": "Maintain SOAR and alert-pipeline resilience",
+      "primary_rule": "DET-005",
+      "objective": "Prevent automation outage from hiding incidents",
+      "success_metric": "Connector/playbook outage detected and manual fallback started",
+      "notes": "Directly reduces MTTD/MTTR risk"
+    },
+    {
+      "use_case_id": "UC-006",
+      "title": "Detect sensitive-data movement outside approved channels",
+      "primary_rule": "DET-006",
+      "objective": "Reduce data exposure and regulatory impact",
+      "success_metric": "High-risk transfer reviewed before business-day end",
+      "notes": "Depends on encryption/DLP/UEBA context"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+vulnerability_id,technique_id,technique_name,tactic,detection_opportunity,control_focus
+V-01,T1566,Phishing,Initial Access,"Monitor suspicious email links, attachment execution, credential submission, and analyst-reported phishing.",Security awareness and email security validation
+V-02,T1021,Remote Services,Lateral Movement,"Detect unusual remote access across management, monitoring, and client zones.",Segmentation and cross-zone access restrictions
+V-02,T1570,Lateral Tool Transfer,Lateral Movement,"Monitor file transfers between administration zones and client support systems.",Network isolation and administrative path control
+V-03,T1078,Valid Accounts,Defense Evasion / Persistence / Initial Access,"Detect impossible travel, unusual privileged login time, privilege escalation, and new admin role assignment.",MFA least privilege and privileged access management
+V-04,T1041,Exfiltration Over C2 Channel,Exfiltration,"Identify unusual outbound data movement and unencrypted sensitive-data transfer patterns.",Encryption DLP and secure transmission enforcement
+V-05,T1190,Exploit Public-Facing Application,Initial Access,"Correlate vulnerability exposure with exploit attempts against internet-facing services.",Patch SLA and exposed service prioritization
+V-06,T1595,Active Scanning,Reconnaissance,"Detect external and internal scanning against unmanaged or out-of-scope assets.",Asset inventory and assessment scope validation
+V-07,T1059,Command and Scripting Interpreter,Execution,"Detect suspicious PowerShell, shell, or script execution where EDR coverage is weak or missing.",EDR coverage and telemetry quality monitoring
+V-08,T1486,Data Encrypted for Impact,Impact,"Monitor backup deletion, backup agent tampering, unusual restore failure, and encryption activity.",Immutable backups and privileged backup access controls
+V-09,T1087,Account Discovery,Discovery,"Detect anomalous identity enumeration when UEBA correlation is missing context.",UEBA enrichment and identity telemetry correlation
+V-10,T1562,Impair Defenses,Defense Evasion,"Detect SOAR connector failures, playbook disablement, credential changes, and alert pipeline suppression.",SOAR high availability and manual fallback response

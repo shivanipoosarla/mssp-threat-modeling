@@ -1,0 +1,17 @@
+flowchart TD
+    A[Client Environments] --> B[MSSP Ingestion Layer]
+    B --> C[SIEM]
+    B --> D[EDR]
+    B --> E[UEBA]
+    B --> F[Threat Intelligence]
+    C --> G[SOAR]
+    D --> G
+    E --> G
+    F --> G
+    G --> H[SOC Analysts]
+    H --> I[Incident Response]
+    H --> J[Client Reporting]
+    K[Backup and Recovery] --> I
+    L[IAM/RBAC] --> C
+    L --> D
+    L --> G

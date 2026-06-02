@@ -1,0 +1,8 @@
+flowchart LR
+    N0["Reconnaissance"]
+    N1["exploit unpatched service"]
+    N0 --> N1
+    N2["malware deployment"]
+    N1 --> N2
+    N3["data exfiltration or persistence"]
+    N2 --> N3

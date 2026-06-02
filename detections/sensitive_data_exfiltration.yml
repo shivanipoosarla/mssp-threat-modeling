@@ -1,0 +1,33 @@
+title: Unusual Outbound Transfer of Sensitive Data
+id: DET-006
+status: prototype
+severity: high
+related_attack_paths:
+  - AP-06
+related_vulnerabilities:
+  - V-04
+  - V-09
+log_sources:
+  - dlp
+  - proxy
+  - dns
+  - casb
+  - ueba
+  - cloud_storage_audit
+fields:
+  - user_id
+  - data_label
+  - destination_domain
+  - bytes_out
+  - encryption_state
+  - device_id
+logic: >
+  Alert when labeled sensitive data leaves expected channels, moves without
+  encryption, or is transferred to rare domains by users with unusual identity
+  or entity context.
+triage:
+  - Determine the data label and business owner.
+  - Validate destination approval.
+  - Confirm encryption and DLP policy state.
+  - Correlate with account discovery or identity anomalies.
+response_playbook: PB-006 Data Exposure Response

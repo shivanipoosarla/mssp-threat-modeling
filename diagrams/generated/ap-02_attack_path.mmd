@@ -1,0 +1,10 @@
+flowchart LR
+    N0["Endpoint compromise"]
+    N1["remote service access"]
+    N0 --> N1
+    N2["lateral movement"]
+    N1 --> N2
+    N3["shared monitoring service compromise"]
+    N2 --> N3
+    N4["multi-client exposure"]
+    N3 --> N4

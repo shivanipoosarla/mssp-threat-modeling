@@ -1,0 +1,7 @@
+use_case_id,title,primary_rule,objective,success_metric,notes
+UC-001,Detect credential compromise before client console access,DET-001,Reduce risk of unauthorized client-environment access,Privileged anomalous login triaged within 30 minutes,Maps to phishing and weak access control consequence threads
+UC-002,Detect lateral movement across MSSP support zones,DET-002,Limit cross-client blast radius,Unauthorized cross-zone session blocked or contained,Requires firewall and EDR telemetry correlation
+UC-003,Protect backup recovery capability during ransomware events,DET-003,Preserve recovery options,Backup tampering investigated within 15 minutes,High-priority control for ransomware resilience
+UC-004,Prioritize exposed-service exploitation against overdue patches,DET-004,Connect vulnerability management with live exploit telemetry,Critical exposed assets remediated or contained,Combines patch SLA and WAF/IDS evidence
+UC-005,Maintain SOAR and alert-pipeline resilience,DET-005,Prevent automation outage from hiding incidents,Connector/playbook outage detected and manual fallback started,Directly reduces MTTD/MTTR risk
+UC-006,Detect sensitive-data movement outside approved channels,DET-006,Reduce data exposure and regulatory impact,High-risk transfer reviewed before business-day end,Depends on encryption/DLP/UEBA context

@@ -1,0 +1,11 @@
+id,name,domain,severity,likelihood,impact,affected_capability,description
+V-01,Insufficient Security Awareness Training,People,Medium,High,Medium,Security operations staff,"MSSP analysts and support staff may be vulnerable to phishing, social engineering, or unsafe handling of client data if training is inconsistent."
+V-02,Poor Network Segmentation,Network,High,Medium,High,Internal and client-facing network zones,"Weak segmentation can allow an attacker who compromises one environment to move laterally toward shared services or other client-management zones."
+V-03,Weak Access Controls,Identity,High,High,High,IAM and privileged access,"Overly broad permissions or weak authentication can expose client systems, security tools, and administrative consoles to unauthorized access."
+V-04,Inadequate Data Encryption,Data Protection,High,Medium,High,Client data in transit and at rest,"Sensitive client data may be exposed if encryption, key management, or secure transport controls are weak."
+V-05,Ineffective Patch Management,Vulnerability Management,High,High,High,MSSP and managed client systems,"Delayed patching can leave known vulnerabilities exploitable across MSSP infrastructure and monitored client environments."
+V-06,Inadequate Scope and Superficial Assessments,Assessment,Medium,High,High,Vulnerability assessments and audits,"Shallow assessments may miss systemic weaknesses in client environments or the MSSP operating model."
+V-07,Insufficient EDR Visibility,Endpoint Detection,High,Medium,High,EDR coverage and endpoint telemetry,"Coverage gaps in EDR telemetry can allow indicators of compromise to remain undetected and delay response."
+V-08,Shared Access Risks in Backup and Recovery,Resilience,High,Medium,High,Backup and recovery systems,"Shared or poorly controlled access to backups can enable unauthorized deletion, corruption, or ransomware impact on recovery paths."
+V-09,Poor UEBA Data Enrichment,Detection Engineering,Medium,Medium,Medium,UEBA and correlation logic,"Weak enrichment and correlation can cause missed anomalies, false positives, and delayed response to emerging threats."
+V-10,Single Point of Failure in SOAR,Security Automation,High,Medium,High,SOAR platform and response workflows,"If the SOAR platform fails or is compromised, incident-response automation and coordination may be degraded."

@@ -1,0 +1,10 @@
+flowchart LR
+    N0["Credential theft"]
+    N1["privileged backup access"]
+    N0 --> N1
+    N2["backup deletion/corruption"]
+    N1 --> N2
+    N3["ransomware deployment"]
+    N2 --> N3
+    N4["failed recovery"]
+    N3 --> N4

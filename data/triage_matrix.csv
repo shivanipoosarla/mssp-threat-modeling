@@ -1,0 +1,5 @@
+severity,initial_sla,owner,required_context,first_actions,escalation_trigger
+Critical,15 minutes,SOC Lead + Incident Commander,"tenant impact, privileged actor, affected control plane, backup state, active containment status","Open major incident bridge; preserve logs; contain affected identity or host; notify platform owner","multi-tenant exposure, backup destruction, active ransomware, confirmed data exfiltration"
+High,30 minutes,Tier 2 SOC Analyst,"user, host, tenant, MITRE technique, related alerts, change-ticket status","Validate alert; enrich identity/asset context; scope blast radius; run playbook","privileged account involved, client console access, lateral movement, failed containment"
+Medium,4 hours,Tier 1 SOC Analyst,"asset criticality, recent changes, normal baseline, enrichment quality","Triage false positives; attach evidence; route to responsible owner","repeated occurrence, coverage gap on critical asset, correlated high-severity signal"
+Low,1 business day,Queue Owner,"basic alert fields, asset owner, business context","Document and close or tune; add watchlist if needed","pattern repeats or maps to a high-priority attack path"

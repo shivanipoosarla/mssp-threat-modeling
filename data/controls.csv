@@ -1,0 +1,11 @@
+control_id,vulnerability_id,control_name,control_type,mapped_capability,implementation_note
+C-01,V-01,Security awareness and phishing simulations,Preventive,Training,"Quarterly training with role-based scenarios for SOC analysts, client success, and administrators."
+C-02,V-02,Network segmentation and client environment isolation,Preventive,Network security,"Separate management, monitoring, backup, and client access zones; enforce deny-by-default rules."
+C-03,V-03,MFA and least-privilege RBAC,Preventive,Identity security,"Require MFA for privileged consoles; review roles monthly; separate admin and analyst duties."
+C-04,V-04,Encryption and key management,Preventive,Data protection,"Use TLS for data in transit, encryption at rest, and centralized key rotation policies."
+C-05,V-05,Risk-based patch management SLA,Corrective,Vulnerability management,"Prioritize critical externally exploitable vulnerabilities and track remediation windows."
+C-06,V-06,Assessment scope checklist and evidence review,Detective,Security assessment,"Require full-scope asset, identity, network, and detection coverage before closing assessments."
+C-07,V-07,EDR coverage monitoring and telemetry quality checks,Detective,Endpoint detection,"Track endpoint coverage, stale agents, missing telemetry, and critical asset coverage gaps."
+C-08,V-08,Privileged backup access control and immutable backups,Preventive,Resilience,"Separate backup admin roles, require MFA, maintain immutable backup tiers, and test restores."
+C-09,V-09,UEBA enrichment and correlation quality review,Detective,Detection engineering,"Correlate identity, endpoint, network, and cloud signals; track false positive and false negative patterns."
+C-10,V-10,SOAR high availability and manual fallback playbooks,Corrective,Security automation,"Define HA architecture, backup response procedures, manual runbooks, and periodic failover exercises."

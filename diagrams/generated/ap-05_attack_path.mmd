@@ -1,0 +1,10 @@
+flowchart LR
+    N0["Poor enrichment"]
+    N1["missed anomaly"]
+    N0 --> N1
+    N2["delayed triage"]
+    N1 --> N2
+    N3["SOAR workflow failure"]
+    N2 --> N3
+    N4["prolonged response"]
+    N3 --> N4

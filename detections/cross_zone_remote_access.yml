@@ -1,0 +1,32 @@
+title: Cross-Zone Remote Service Access
+id: DET-002
+status: prototype
+severity: high
+related_attack_paths:
+  - AP-02
+related_vulnerabilities:
+  - V-02
+  - V-07
+log_sources:
+  - firewall
+  - edr
+  - windows_event_logs
+  - bastion
+  - network_flow
+fields:
+  - source_host
+  - destination_host
+  - destination_zone
+  - protocol
+  - port
+  - user_id
+  - process_name
+logic: >
+  Alert when analyst workstations or monitoring hosts initiate remote service
+  sessions, administrative connections, or tool transfers into restricted
+  client or management zones outside approved paths.
+triage:
+  - Confirm whether the source host is authorized for the destination zone.
+  - Check whether the session used a bastion or approved jump path.
+  - Correlate file transfer and suspicious process events.
+response_playbook: PB-002 Lateral Movement Containment
