@@ -4,8 +4,6 @@ A portfolio-ready threat-modeling and detection-engineering lab for a fictitious
 
 This project turns an academic MSSP threat-modeling assignment into structured security artifacts: vulnerability register, consequence threads, controls, MITRE ATT&CK-style mappings, attack paths, detection rules, SOC triage guidance, response playbooks, Mermaid diagrams, and generated Markdown/JSON reports.
 
-![MSSP Threat Modeling Lab](docs/assets/mssp_social_preview.png)
-
 ## Why this project exists
 
 MSSPs concentrate risk because they monitor and support many client environments. Weak access controls, poor segmentation, backup access gaps, missing EDR visibility, weak UEBA enrichment, or SOAR downtime can become multi-client security events.
