@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+.venv/
+venv/
+reports/mssp_threat_model_report.md
+reports/mssp_threat_model_report.json
+diagrams/generated/
